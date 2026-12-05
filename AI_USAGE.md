@@ -15,6 +15,45 @@ credentials or private project data were included.
 > ineligible-waiter policy, and provide design, setup, AI-use, and limitation
 > documentation. Keep the scope narrow and independently verify the result.
 
+## Additional prompts
+
+### Limitations documentation
+
+> Create the Limitations.md based on the supplied objective, acceptance
+> criteria, scope boundaries, and deliverables. Keep the summary concise,
+> scoped to this in-memory prototype, and aligned with its skip-and-remove
+> waitlist policy.
+
+### README documentation
+
+> In README.md, include details about policy, project layout, scope, setup,
+> tests, demo file details, expected output, sample data usage flow, accuracy
+> of data, correctness and validation, and AI usage for the complete work.
+
+The README was further updated to add the standalone demo command and expected
+output after `demo.py` was created.
+
+### Standalone demo
+
+> Create a demo.py for this particular project.
+
+The demo request was applied directly to the existing code and model: the
+standalone script demonstrates normal FIFO promotion and the
+skip-and-remove policy for an ineligible queued learner.
+
+## Additional response dispositions
+
+- **Accepted, edited:** create [Limitations.md](Limitations.md) as a focused
+  standalone reference, then link to it from [README.md](README.md) instead of
+  duplicating the limitations section.
+- **Accepted, expanded:** organize [README.md](README.md) by scope, policy,
+  project layout, setup, demo, sample usage, data accuracy, tests and
+  validation, AI usage, and limitations.
+- **Accepted, added:** create [demo.py](demo.py) as a runnable demonstration
+  that shows result statuses, FIFO promotion, skipped learners, and snapshots.
+- **Rejected:** no interactive menu or production features were added to
+  `demo.py`; it remains a small direct demonstration of scoped behavior.
+
 ## Relevant AI response summary and disposition
 
 - **Accepted, with explicit policy:** use a single-offering in-memory model and
@@ -37,7 +76,9 @@ credentials or private project data were included.
 - [tests/test_course_waitlist.py](tests/test_course_waitlist.py): focused
   acceptance coverage, including prerequisite changes for a queued learner.
 - [DESIGN.md](DESIGN.md): service contract, invariants, policy, and limitations.
-- [README.md](README.md): setup and test command.
+- [README.md](README.md): setup, usage, project layout, validation, and AI summary.
+- [Limitations.md](Limitations.md): scoped limitations and follow-up risks.
+- [demo.py](demo.py): runnable FIFO and ineligible-waiter demonstrations.
 
 ## Independent verification
 
@@ -52,3 +93,12 @@ The test cases assert resulting enrollment and queue snapshots rather than
 relying only on return statuses. The executed test command completed
 successfully: **9 tests passed** (including a concurrent-enrollment capacity
 check).
+
+The standalone demo was also executed with:
+
+```powershell
+python .\demo.py
+```
+
+The demo run confirmed normal FIFO promotion and that an ineligible waiter is
+skipped, reported, and removed before the next eligible waiter is promoted.
