@@ -110,3 +110,18 @@ class CourseOffering:
         if not isinstance(learner_id, str) or not learner_id.strip():
             raise ValueError("learner_id must be a non-empty string")
         return learner_id
+
+
+if __name__ == "__main__":
+    course = CourseOffering(capacity=1)
+
+    for learner_id in ("Alice", "Bob", "Charlie"):
+        course.set_prerequisite(learner_id, True)
+
+    print("Enroll Alice:", course.enroll("Alice"))
+    print("Enroll Bob:", course.enroll("Bob"))
+    print("Enroll Charlie:", course.enroll("Charlie"))
+    print("Snapshot:", course.snapshot())
+
+    print("Drop Alice:", course.drop("Alice"))
+    print("Snapshot:", course.snapshot())

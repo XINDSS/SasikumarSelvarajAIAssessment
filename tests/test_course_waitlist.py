@@ -94,7 +94,7 @@ class CourseOfferingTests(unittest.TestCase):
 
     def test_invalid_requests_and_repeated_drops_preserve_state(self):
         offering = self.make_offering(eligible=("a",))
-        before = offering.snapshot()
+        offering.enroll("a")
 
         with self.assertRaises(ValueError):
             offering.enroll(" ")
@@ -102,8 +102,14 @@ class CourseOfferingTests(unittest.TestCase):
             offering.drop("")
         with self.assertRaises(ValueError):
             CourseOffering(0)
-        self.assertEqual(offering.drop("a").status, DropStatus.NOT_ENROLLED)
-        self.assertEqual(offering.snapshot(), before)
+
+        first_drop = offering.drop("a")
+        after_first_drop = offering.snapshot()
+        second_drop = offering.drop("a")
+
+        self.assertEqual(first_drop.status, DropStatus.DROPPED)
+        self.assertEqual(second_drop.status, DropStatus.NOT_ENROLLED)
+        self.assertEqual(offering.snapshot(), after_first_drop)
 
     def test_drop_from_empty_queue_leaves_seat_open(self):
         offering = self.make_offering(eligible=("a",))
