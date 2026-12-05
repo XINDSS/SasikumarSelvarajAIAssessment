@@ -36,6 +36,7 @@ more detail about the policy.
 | File | Purpose |
 | --- | --- |
 | [course_waitlist.py](course_waitlist.py) | Service implementation and runnable demo |
+| [demo.py](demo.py) | Demonstrates FIFO promotion and ineligible-waiter skipping |
 | [tests/test_course_waitlist.py](tests/test_course_waitlist.py) | Focused unit and concurrency tests |
 | [DESIGN.md](DESIGN.md) | Design specification, invariants, and assumptions |
 | [AI_USAGE.md](AI_USAGE.md) | AI prompt, response summary, decisions, and verification record |
@@ -53,25 +54,39 @@ python --version
 
 ## Demo
 
-Run the built-in demonstration:
+Run the original built-in demonstration or the standalone policy demo:
 
 ```powershell
 python .\course_waitlist.py
+python .\demo.py
 ```
 
-The demo creates an offering with capacity one and marks `Alice`, `Bob`, and
-`Charlie` eligible. Alice enrolls; Bob and Charlie wait. Dropping Alice promotes
-Bob, the earliest eligible waiter, and Charlie remains queued.
+`demo.py` creates an offering with capacity one and demonstrates both a normal
+FIFO promotion and the skip-and-remove policy. It also prints the resulting
+enrollment and waitlist state after each major step.
 
-Expected output:
+Expected `demo.py` output:
 
 ```text
-Enroll Alice: EnrollmentResult(status=<EnrollmentStatus.ENROLLED: 'enrolled'>)
-Enroll Bob: EnrollmentResult(status=<EnrollmentStatus.WAITLISTED: 'waitlisted'>)
-Enroll Charlie: EnrollmentResult(status=<EnrollmentStatus.WAITLISTED: 'waitlisted'>)
-Snapshot: (frozenset({'Alice'}), ('Bob', 'Charlie'))
-Drop Alice: DropResult(status=<DropStatus.DROPPED: 'dropped'>, promoted_learner='Bob', skipped_learners=())
-Snapshot: (frozenset({'Bob'}), ('Charlie',))
+FIFO promotion
+----------------------------------------
+Alice enroll: enrolled
+Bob enroll: waitlisted
+Charlie enroll: waitlisted
+  Enrolled: Alice
+  Waitlist: Bob -> Charlie
+Alice drop: dropped
+  Promoted: Bob
+  Enrolled: Bob
+  Waitlist: Charlie
+
+Ineligible waiter: skip and remove
+----------------------------------------
+Alice drop: dropped
+  Promoted: Charlie
+  Skipped: Bob
+  Enrolled: Charlie
+  Waitlist: (empty)
 ```
 
 Set display order in a `frozenset` is not guaranteed, though the demo has only
